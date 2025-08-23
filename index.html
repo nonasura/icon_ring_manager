@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>画像重ね合わせアプリ - Icon Ring Manager</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>画像重ね合わせアプリ</h1>
+        </header>
+
+        <main>
+            <div class="output-settings-section">
+                <h3>出力設定</h3>
+                <div class="output-options">
+                    <div class="option-group">
+                        <label>
+                            <input type="radio" name="outputShape" value="original">
+                            元画像サイズ
+                        </label>
+                        <label>
+                            <input type="radio" name="outputShape" value="square" checked>
+                            正方形切り出し（1024×1024px）
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload-section">
+                <div class="upload-area">
+                    <h3>ベース画像</h3>
+                    <input type="file" id="baseImage" accept="image/*" class="file-input">
+                    <label for="baseImage" class="file-label">
+                        <span class="upload-icon">📁</span>
+                        <span>ベース画像を選択</span>
+                    </label>
+                    <div class="image-preview" id="basePreview"></div>
+                </div>
+
+                <div class="upload-area">
+                    <h3>重ね合わせ画像</h3>
+                    <input type="file" id="overlayImage" accept="image/*" class="file-input">
+                    <label for="overlayImage" class="file-label">
+                        <span class="upload-icon">📁</span>
+                        <span>重ね合わせ画像を選択</span>
+                    </label>
+                    <div class="image-preview" id="overlayPreview"></div>
+                </div>
+            </div>
+
+            <div class="canvas-section">
+                <h3>プレビュー</h3>
+                <canvas id="canvas" width="800" height="600"></canvas>
+                <div class="canvas-controls">
+                    <button id="generateDownloadBtn" class="btn btn-primary">画像を保存</button>
+                    <button id="clearBtn" class="btn btn-danger">クリア</button>
+                </div>
+            </div>
+
+            <div class="controls-section">
+                <div class="tab-container">
+                    <div class="tab-nav">
+                        <button class="tab-button active" data-tab="base">ベース画像調整</button>
+                        <button class="tab-button" data-tab="overlay">重ね合わせ画像調整</button>
+                    </div>
+                    
+                    <div class="tab-content">
+                        <div class="tab-panel active" id="base-tab">
+                            <div class="controls base-controls">
+                                <div class="control-group">
+                                    <label for="baseX">X位置:</label>
+                                    <div class="control-input-group">
+                                        <input type="range" id="baseX" min="-500" max="1000" value="0" class="slider">
+                                        <input type="number" id="baseXInput" min="-500" max="1000" value="0" class="number-input">
+                                    </div>
+                                    <div class="fine-controls">
+                                        <button class="fine-btn" data-target="baseX" data-delta="-10">-10</button>
+                                        <button class="fine-btn" data-target="baseX" data-delta="-1">-1</button>
+                                        <button class="fine-btn" data-target="baseX" data-delta="-0.5">-0.5</button>
+                                        <button class="fine-btn" data-target="baseX" data-delta="0.5">+0.5</button>
+                                        <button class="fine-btn" data-target="baseX" data-delta="1">+1</button>
+                                        <button class="fine-btn" data-target="baseX" data-delta="10">+10</button>
+                                    </div>
+                                </div>
+                                <div class="control-group">
+                                    <label for="baseY">Y位置:</label>
+                                    <div class="control-input-group">
+                                        <input type="range" id="baseY" min="-500" max="1000" value="0" class="slider">
+                                        <input type="number" id="baseYInput" min="-500" max="1000" value="0" class="number-input">
+                                    </div>
+                                    <div class="fine-controls">
+                                        <button class="fine-btn" data-target="baseY" data-delta="-10">-10</button>
+                                        <button class="fine-btn" data-target="baseY" data-delta="-1">-1</button>
+                                        <button class="fine-btn" data-target="baseY" data-delta="-0.5">-0.5</button>
+                                        <button class="fine-btn" data-target="baseY" data-delta="0.5">+0.5</button>
+                                        <button class="fine-btn" data-target="baseY" data-delta="1">+1</button>
+                                        <button class="fine-btn" data-target="baseY" data-delta="10">+10</button>
+                                    </div>
+                                </div>
+                                <div class="control-group">
+                                    <label for="baseScale">サイズ:</label>
+                                    <div class="control-input-group">
+                                        <input type="range" id="baseScale" min="0.1" max="3" step="0.01" value="1" class="slider">
+                                        <input type="number" id="baseScaleInput" min="0.1" max="3" step="0.01" value="1" class="number-input">
+                                    </div>
+                                    <div class="fine-controls">
+                                        <button class="fine-btn" data-target="baseScale" data-delta="-0.1">-0.1</button>
+                                        <button class="fine-btn" data-target="baseScale" data-delta="-0.01">-0.01</button>
+                                        <button class="fine-btn" data-target="baseScale" data-delta="0.01">+0.01</button>
+                                        <button class="fine-btn" data-target="baseScale" data-delta="0.1">+0.1</button>
+                                    </div>
+                                    <div class="preset-controls">
+                                        <button class="preset-btn" data-target="baseScale" data-value="0.5">50%</button>
+                                        <button class="preset-btn" data-target="baseScale" data-value="0.75">75%</button>
+                                        <button class="preset-btn" data-target="baseScale" data-value="1">100%</button>
+                                        <button class="preset-btn" data-target="baseScale" data-value="1.25">125%</button>
+                                        <button class="preset-btn" data-target="baseScale" data-value="1.5">150%</button>
+                                    </div>
+                                </div>
+                                <div class="control-group">
+                                    <label for="baseRotation">回転:</label>
+                                    <div class="control-input-group">
+                                        <input type="range" id="baseRotation" min="-180" max="180" step="1" value="0" class="slider">
+                                        <input type="number" id="baseRotationInput" min="-180" max="180" step="1" value="0" class="number-input">
+                                    </div>
+                                    <div class="fine-controls">
+                                        <button class="fine-btn" data-target="baseRotation" data-delta="-15">-15</button>
+                                        <button class="fine-btn" data-target="baseRotation" data-delta="-5">-5</button>
+                                        <button class="fine-btn" data-target="baseRotation" data-delta="-1">-1</button>
+                                        <button class="fine-btn" data-target="baseRotation" data-delta="1">+1</button>
+                                        <button class="fine-btn" data-target="baseRotation" data-delta="5">+5</button>
+                                        <button class="fine-btn" data-target="baseRotation" data-delta="15">+15</button>
+                                    </div>
+                                    <div class="preset-controls">
+                                        <button class="preset-btn" data-target="baseRotation" data-value="-90">-90°</button>
+                                        <button class="preset-btn" data-target="baseRotation" data-value="-45">-45°</button>
+                                        <button class="preset-btn" data-target="baseRotation" data-value="0">0°</button>
+                                        <button class="preset-btn" data-target="baseRotation" data-value="45">45°</button>
+                                        <button class="preset-btn" data-target="baseRotation" data-value="90">90°</button>
+                                        <button class="preset-btn" data-target="baseRotation" data-value="180">180°</button>
+                                    </div>
+                                </div>
+                                <div class="unified-reset-container">
+                                    <button class="unified-reset-btn" id="baseResetBtn">ベース画像をリセット</button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="tab-panel" id="overlay-tab">
+                            <div class="controls overlay-controls">
+                                <div class="control-group">
+                                    <label for="overlayX">X位置:</label>
+                                    <div class="control-input-group">
+                                        <input type="range" id="overlayX" min="-500" max="1000" value="0" class="slider">
+                                        <input type="number" id="overlayXInput" min="-500" max="1000" value="0" class="number-input">
+                                    </div>
+                                                                    <div class="fine-controls">
+                                    <button class="fine-btn" data-target="overlayX" data-delta="-10">-10</button>
+                                    <button class="fine-btn" data-target="overlayX" data-delta="-1">-1</button>
+                                    <button class="fine-btn" data-target="overlayX" data-delta="-0.5">-0.5</button>
+                                    <button class="fine-btn" data-target="overlayX" data-delta="0.5">+0.5</button>
+                                    <button class="fine-btn" data-target="overlayX" data-delta="1">+1</button>
+                                    <button class="fine-btn" data-target="overlayX" data-delta="10">+10</button>
+                                </div>
+                                </div>
+                                <div class="control-group">
+                                    <label for="overlayY">Y位置:</label>
+                                    <div class="control-input-group">
+                                        <input type="range" id="overlayY" min="-500" max="1000" value="0" class="slider">
+                                        <input type="number" id="overlayYInput" min="-500" max="1000" value="0" class="number-input">
+                                    </div>
+                                                                    <div class="fine-controls">
+                                    <button class="fine-btn" data-target="overlayY" data-delta="-10">-10</button>
+                                    <button class="fine-btn" data-target="overlayY" data-delta="-1">-1</button>
+                                    <button class="fine-btn" data-target="overlayY" data-delta="-0.5">-0.5</button>
+                                    <button class="fine-btn" data-target="overlayY" data-delta="0.5">+0.5</button>
+                                    <button class="fine-btn" data-target="overlayY" data-delta="1">+1</button>
+                                    <button class="fine-btn" data-target="overlayY" data-delta="10">+10</button>
+                                </div>
+                                </div>
+                                <div class="control-group">
+                                    <label for="overlayScale">サイズ:</label>
+                                    <div class="control-input-group">
+                                        <input type="range" id="overlayScale" min="0.01" max="5" step="0.01" value="1" class="slider">
+                                        <input type="number" id="overlayScaleInput" min="0.01" max="5" step="0.01" value="1" class="number-input">
+                                    </div>
+                                    <div class="fine-controls">
+                                        <button class="fine-btn" data-target="overlayScale" data-delta="-0.1">-0.1</button>
+                                        <button class="fine-btn" data-target="overlayScale" data-delta="-0.01">-0.01</button>
+                                        <button class="fine-btn" data-target="overlayScale" data-delta="0.01">+0.01</button>
+                                        <button class="fine-btn" data-target="overlayScale" data-delta="0.1">+0.1</button>
+                                    </div>
+                                    <div class="preset-controls">
+                                        <button class="preset-btn" data-target="overlayScale" data-value="0.25">25%</button>
+                                        <button class="preset-btn" data-target="overlayScale" data-value="0.5">50%</button>
+                                        <button class="preset-btn" data-target="overlayScale" data-value="0.75">75%</button>
+                                        <button class="preset-btn" data-target="overlayScale" data-value="1">100%</button>
+                                        <button class="preset-btn" data-target="overlayScale" data-value="1.5">150%</button>
+                                        <button class="preset-btn" data-target="overlayScale" data-value="2">200%</button>
+                                    </div>
+                                </div>
+                                <div class="control-group">
+                                    <label for="overlayRotation">回転角度:</label>
+                                    <div class="control-input-group">
+                                        <input type="range" id="overlayRotation" min="0" max="360" value="0" class="slider">
+                                        <input type="number" id="overlayRotationInput" min="0" max="360" value="0" class="number-input">
+                                    </div>
+                                    <div class="fine-controls">
+                                        <button class="fine-btn" data-target="overlayRotation" data-delta="-45">-45°</button>
+                                        <button class="fine-btn" data-target="overlayRotation" data-delta="-1">-1°</button>
+                                        <button class="fine-btn" data-target="overlayRotation" data-delta="1">+1°</button>
+                                        <button class="fine-btn" data-target="overlayRotation" data-delta="45">+45°</button>
+                                    </div>
+                                    <div class="preset-controls">
+                                        <button class="preset-btn" data-target="overlayRotation" data-value="0">0°</button>
+                                        <button class="preset-btn" data-target="overlayRotation" data-value="90">90°</button>
+                                        <button class="preset-btn" data-target="overlayRotation" data-value="180">180°</button>
+                                        <button class="preset-btn" data-target="overlayRotation" data-value="270">270°</button>
+                                    </div>
+                                </div>
+                                <div class="unified-reset-container">
+                                    <button class="unified-reset-btn" id="overlayResetBtn">重ね合わせ画像をリセット</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        
+        <!-- 背景色設定セクション -->
+        <section class="background-settings-section">
+            <div class="container">
+                <h3>背景色設定</h3>
+                <div class="background-controls">
+                    <div class="background-option">
+                        <input type="radio" id="bgTransparent" name="backgroundType" value="transparent" checked>
+                        <label for="bgTransparent">透過</label>
+                    </div>
+                    <div class="background-option">
+                        <input type="radio" id="bgColor" name="backgroundType" value="color">
+                        <label for="bgColor">カラー</label>
+                        <input type="color" id="backgroundColor" value="#ffffff" class="color-picker">
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
