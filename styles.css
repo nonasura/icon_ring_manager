@@ -767,6 +767,7 @@ main {
         gap: 12px;
         margin-top: 20px;
         justify-content: center;
+        align-items: center;
     }
     
     .btn {
@@ -777,6 +778,7 @@ main {
         font-size: 1.1em;
         min-height: 52px;
         flex: 1;
+        display: inline-block;
     }
 }
 
@@ -794,6 +796,21 @@ main {
     .controls-section,
     .canvas-section {
         padding: 15px 10px;
+    }
+    
+    /* iPhoneでのボタン表示を確実に横並びに */
+    .canvas-controls {
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        gap: 8px;
+    }
+    
+    .btn {
+        flex: 1 !important;
+        min-width: 100px !important;
+        max-width: none !important;
+        font-size: 1em;
+        padding: 14px 16px;
     }
     
     .fine-controls,
