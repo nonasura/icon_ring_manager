@@ -597,6 +597,11 @@ class ImageComposer {
             return;
         }
         
+        // 現在の設定を保存（座標リセットを防ぐため）
+        const currentSettings = { ...this.settings };
+        const currentBaseSettings = { ...this.baseSettings };
+        const currentBackgroundColor = this.backgroundColor;
+        
         // 高解像度で画像を生成
         const tempCanvas = document.createElement('canvas');
         const tempCtx = tempCanvas.getContext('2d');
@@ -724,48 +729,100 @@ class ImageComposer {
         // 結果をメインキャンバスに表示（プレビューは変更しない）
         // プレビューはupdateCanvas()で管理されているため、ここでは更新しない
         
-        // 画像を保存（スマホ時は直接ダウンロード、PC時もダウンロード）
+        // 画像を保存
         const imageData = tempCanvas.toDataURL('image/png');
         
-        // スマホ時とPC時で同じダウンロード処理を使用
-        const link = document.createElement('a');
-        link.download = `composed_image_${Date.now()}.png`;
-        link.href = imageData;
-        
-        // iPhoneでのダウンロードを確実にするため、クリックイベントを発火
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        
-        // スマホ時は成功メッセージを表示
+        // スマホ時は新しい画面で開く、PC時はダウンロード
         const isMobile = window.innerWidth <= 768;
+        
         if (isMobile) {
-            // 成功メッセージを表示
-            const successMessage = document.createElement('div');
-            successMessage.style.cssText = `
-                position: fixed;
-                top: 20px;
-                left: 50%;
-                transform: translateX(-50%);
-                background: #28a745;
-                color: white;
-                padding: 15px 25px;
-                border-radius: 8px;
-                font-weight: 600;
-                z-index: 10000;
-                box-shadow: 0 4px 15px rgba(0,0,0,0.2);
-                font-size: 1.1em;
-            `;
-            successMessage.textContent = '画像を保存しました！';
-            document.body.appendChild(successMessage);
-            
-            // 3秒後にメッセージを削除
-            setTimeout(() => {
-                if (successMessage.parentNode) {
-                    successMessage.parentNode.removeChild(successMessage);
-                }
-            }, 3000);
+            // スマホ時は新しい画面で開く
+            const newWindow = window.open();
+            newWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>生成された画像</title>
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <style>
+                        body {
+                            margin: 0;
+                            padding: 20px;
+                            background: #f8f9fa;
+                            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                            text-align: center;
+                        }
+                        .image-container {
+                            background: white;
+                            border-radius: 12px;
+                            padding: 20px;
+                            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                            margin-bottom: 20px;
+                        }
+                        .image-container img {
+                            max-width: 100%;
+                            height: auto;
+                            border-radius: 8px;
+                        }
+                        .button-container {
+                            display: flex;
+                            gap: 15px;
+                            justify-content: center;
+                            flex-wrap: wrap;
+                        }
+                        .btn {
+                            padding: 12px 24px;
+                            border: none;
+                            border-radius: 8px;
+                            font-size: 1em;
+                            font-weight: 600;
+                            cursor: pointer;
+                            text-decoration: none;
+                            display: inline-block;
+                            transition: all 0.2s ease;
+                        }
+                        .btn-primary {
+                            background: #007bff;
+                            color: white;
+                        }
+                        .btn-primary:hover {
+                            background: #0056b3;
+                        }
+                        .btn-secondary {
+                            background: #6c757d;
+                            color: white;
+                        }
+                        .btn-secondary:hover {
+                            background: #5a6268;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="image-container">
+                        <img src="${imageData}" alt="生成された画像">
+                    </div>
+                    <div class="button-container">
+                        <a href="${imageData}" download="composed_image_${Date.now()}.png" class="btn btn-primary">画像をダウンロード</a>
+                        <button onclick="window.close()" class="btn btn-secondary">閉じる</button>
+                    </div>
+                </body>
+                </html>
+            `);
+            newWindow.document.close();
+        } else {
+            // PC時は直接ダウンロード
+            const link = document.createElement('a');
+            link.download = `composed_image_${Date.now()}.png`;
+            link.href = imageData;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         }
+        
+        // 設定を復元（座標リセットを防ぐため）
+        this.settings = currentSettings;
+        this.baseSettings = currentBaseSettings;
+        this.backgroundColor = currentBackgroundColor;
     }
 
     clearCanvas() {
