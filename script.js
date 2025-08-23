@@ -724,12 +724,87 @@ class ImageComposer {
         // 結果をメインキャンバスに表示（プレビューは変更しない）
         // プレビューはupdateCanvas()で管理されているため、ここでは更新しない
         
-        // 画像をダウンロード
+        // 画像を新しい画面で開く（スマホ時）またはダウンロード（PC時）
         const imageData = tempCanvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.download = `composed_image_${Date.now()}.png`;
-        link.href = imageData;
-        link.click();
+        const isMobile = window.innerWidth <= 768;
+        
+        if (isMobile) {
+            // スマホ時は新しい画面で開く
+            const newWindow = window.open();
+            newWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>生成された画像</title>
+                    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                    <style>
+                        body {
+                            margin: 0;
+                            padding: 20px;
+                            background: #f8f9fa;
+                            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                            text-align: center;
+                        }
+                        .image-container {
+                            background: white;
+                            border-radius: 12px;
+                            padding: 20px;
+                            box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+                            margin-bottom: 20px;
+                        }
+                        img {
+                            max-width: 100%;
+                            height: auto;
+                            border-radius: 8px;
+                            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                        }
+                        .download-btn {
+                            display: inline-block;
+                            padding: 12px 24px;
+                            background: #007bff;
+                            color: white;
+                            text-decoration: none;
+                            border-radius: 8px;
+                            font-weight: 600;
+                            margin: 10px;
+                            transition: background 0.3s ease;
+                        }
+                        .download-btn:hover {
+                            background: #0056b3;
+                        }
+                        .close-btn {
+                            display: inline-block;
+                            padding: 12px 24px;
+                            background: #6c757d;
+                            color: white;
+                            text-decoration: none;
+                            border-radius: 8px;
+                            font-weight: 600;
+                            margin: 10px;
+                            transition: background 0.3s ease;
+                        }
+                        .close-btn:hover {
+                            background: #5a6268;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="image-container">
+                        <img src="${imageData}" alt="生成された画像">
+                    </div>
+                    <a href="${imageData}" download="composed_image_${Date.now()}.png" class="download-btn">画像をダウンロード</a>
+                    <a href="#" onclick="window.close()" class="close-btn">閉じる</a>
+                </body>
+                </html>
+            `);
+            newWindow.document.close();
+        } else {
+            // PC時は従来通りダウンロード
+            const link = document.createElement('a');
+            link.download = `composed_image_${Date.now()}.png`;
+            link.href = imageData;
+            link.click();
+        }
     }
 
     clearCanvas() {
