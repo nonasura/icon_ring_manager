@@ -648,12 +648,15 @@ main {
     
     /* タブナビゲーション */
     .tab-nav {
-        flex-direction: column;
+        flex-direction: row;
+        gap: 2px;
     }
     
     .tab-button {
-        padding: 12px 15px;
-        font-size: 0.9em;
+        padding: 12px 10px;
+        font-size: 0.85em;
+        min-width: 0;
+        flex: 1;
     }
     
     .tab-panel {

@@ -215,6 +215,25 @@ class ImageComposer {
                 this.updateCanvas();
             }
         });
+        
+        // リサイズハンドラーを設定
+        this.setupResizeHandler();
+    }
+    
+    setupResizeHandler() {
+        let resizeTimeout;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimeout);
+            resizeTimeout = setTimeout(() => {
+                if (this.baseImage && this.outputShape === 'square') {
+                    this.updateCanvasSize();
+                    if (this.overlayImage) {
+                        this.setOverlayDefaultSize();
+                    }
+                    this.updateCanvas();
+                }
+            }, 250);
+        });
     }
 
     resetBaseSettings() {
@@ -376,7 +395,17 @@ class ImageComposer {
         if (this.outputShape === 'square') {
             // 正方形モード - 元画像の短い辺に合わせて正方形にクロップ
             const minDimension = Math.min(this.baseImage.width, this.baseImage.height);
-            width = height = Math.min(512, minDimension); // プレビュー用サイズ（最大512px）
+            
+            // スマホ時は画面幅の80%、最大512px、デスクトップ時は最大512px
+            const isMobile = window.innerWidth <= 768;
+            let maxSize;
+            if (isMobile) {
+                maxSize = Math.min(window.innerWidth * 0.8, 512);
+            } else {
+                maxSize = 512;
+            }
+            
+            width = height = Math.min(maxSize, minDimension);
         } else {
             // 元画像サイズモード
             width = this.baseImage.width;
